@@ -1,20 +1,23 @@
-import os
 import random
 import json
+from pathlib import Path
+
+def get_output_directory():
+    project_root = Path(__file__).resolve().parents[1]
+    output_dir = project_root / "output"
+    output_dir.mkdir(exist_ok=True)
+    return output_dir
+
 
 class Imposter:
     def __init__(self, file_path, names=None):
-        """
-        file_path: path to JSON file containing {character: hint}
-        names: list of players whose files are created
-        """
-        self.output_dir = os.getcwd()
+        self.output_dir = get_output_directory()
         self.names = names if names else ["Athul", "Abin", "Alan"]
-
         self.words = self.load_dictionary(file_path)
 
     def load_dictionary(self, file_path):
-        with open(file_path, "r", encoding="utf-8") as f:
+        json_path = Path(__file__).resolve().parent / file_path
+        with json_path.open("r", encoding="utf-8") as f:
             return json.load(f)
 
     def get_random_character(self):
@@ -29,25 +32,20 @@ class Imposter:
         imposter_name = self.pick_imposter()
 
         for name in self.names:
-            filename = os.path.join(self.output_dir, f"{name}.txt")
+            filename = self.output_dir / f"{name}.txt"
             text_to_write = hint if name == imposter_name else character
 
-            with open(filename, "w", encoding="utf-8") as f:
+            with filename.open("w", encoding="utf-8") as f:
                 f.write(text_to_write)
-        print('GENERATION Complete')
 
+        print("GENERATION Complete")
         return character, imposter_name
 
 
 if __name__ == "__main__":
-
     mode = "ClashRoyaleCharacters_NOHINT.json"
     players = ["Athul", "Abin", "Alan"]
     game = Imposter(mode, players)
 
     character, imposter = game.output_files()
-
-    # print("Character:", character)
-    # print("Imposter:", imposter)
-
-    print(f'{random.choice(players)} starts the game...')
+    print(f"{random.choice(players)} starts the game...")
